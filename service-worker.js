@@ -1,5 +1,5 @@
 /* Minimal cache-first Service Worker for app shell */
-const CACHE_NAME = "papounidis-shell-v15 ";
+const CACHE_NAME = "papounidis-shell-v16";
 const ASSETS = [
   "/",
   "/index.html",
@@ -21,10 +21,10 @@ self.addEventListener("activate", (evt) => {
       .then((keys) =>
         Promise.all(
           keys.map((k) =>
-            k !== CACHE_NAME ? caches.delete(k) : Promise.resolve()
-          )
-        )
-      )
+            k !== CACHE_NAME ? caches.delete(k) : Promise.resolve(),
+          ),
+        ),
+      ),
   );
   self.clients.claim();
 });
@@ -51,8 +51,8 @@ self.addEventListener("fetch", (evt) => {
               caches.open(CACHE_NAME).then((c) => c.put(req, r));
               return res;
             })
-            .catch(() => caches.match("/index.html"))
-      )
+            .catch(() => caches.match("/index.html")),
+      ),
     );
     return;
   }
@@ -61,6 +61,6 @@ self.addEventListener("fetch", (evt) => {
   evt.respondWith(
     fetch(req)
       .then((res) => res)
-      .catch(() => caches.match(req))
+      .catch(() => caches.match(req)),
   );
 });
