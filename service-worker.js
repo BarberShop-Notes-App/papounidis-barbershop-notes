@@ -1,66 +1,96 @@
-/* Minimal cache-first Service Worker for app shell */
-const CACHE_NAME = "papounidis-shell-v18";
+/* Papounidis-Barbershop offline app shell. Bump CACHE_NAME after frontend changes. */
+const CACHE_NAME = "papounidis-shell-v19";
+const SUPABASE_SDK_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1";
+const APP_SCOPE = self.registration.scope;
+const APP_URL = (path) => new URL(path, APP_SCOPE).href;
+const APP_HOME = APP_URL("index.html");
 const ASSETS = [
-  "/",
-  "/index.html",
-  "/style.css",
-  "/app.js",
-  "/manifest.json",
-  "/photos/background.JPG",
+  APP_URL("."),
+  APP_HOME,
+  APP_URL("style.css"),
+  APP_URL("app.js"),
+  APP_URL("manifest.json"),
+  APP_URL("favicon.png"),
+  APP_URL("apple-touch-icon.png"),
+  APP_URL("photos/background.JPG"),
 ];
 
-self.addEventListener("install", (evt) => {
+self.addEventListener("install", (event) => {
   self.skipWaiting();
-  evt.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(ASSETS);
+    // Best-effort precache of Supabase JS so the app can start offline later.
+    try {
+      const response = await fetch(SUPABASE_SDK_URL, { mode: "cors", cache: "no-cache" });
+      if (response.ok) await cache.put(SUPABASE_SDK_URL, response.clone());
+    } catch (error) {
+      console.warn("Supabase SDK was not precached:", error);
+    }
+  })());
 });
 
-self.addEventListener("activate", (evt) => {
-  evt.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys.map((k) =>
-            k !== CACHE_NAME ? caches.delete(k) : Promise.resolve()
-          )
-        )
-      )
-  );
-  self.clients.claim();
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.map((key) => key !== CACHE_NAME ? caches.delete(key) : Promise.resolve()));
+    await self.clients.claim();
+  })());
 });
 
-self.addEventListener("fetch", (evt) => {
-  const req = evt.request;
-  if (req.method !== "GET") return;
-  // navigation fallback
-  if (req.mode === "navigate") {
-    evt.respondWith(fetch(req).catch(() => caches.match("/index.html")));
-    return;
-  }
-  // cache-first for known assets
-  const url = new URL(req.url);
-  if (ASSETS.includes(url.pathname) || ASSETS.includes(url.pathname + "/")) {
-    evt.respondWith(
-      caches.match(req).then(
-        (cached) =>
-          cached ||
-          fetch(req)
-            .then((res) => {
-              if (!res || res.status !== 200) return res;
-              const r = res.clone();
-              caches.open(CACHE_NAME).then((c) => c.put(req, r));
-              return res;
-            })
-            .catch(() => caches.match("/index.html"))
-      )
-    );
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
+
+  // Cache-first for the pinned Supabase browser SDK.
+  if (url.href === SUPABASE_SDK_URL && request.destination === "script") {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(SUPABASE_SDK_URL);
+      if (cached) return cached;
+      try {
+        const response = await fetch(request);
+        if (response && response.ok) await cache.put(SUPABASE_SDK_URL, response.clone());
+        return response;
+      } catch (error) {
+        return new Response("Supabase SDK is not cached yet. Open the app online once, then retry offline.", {
+          status: 503,
+          headers: { "Content-Type": "text/plain; charset=utf-8" },
+        });
+      }
+    })());
     return;
   }
 
-  // network-first otherwise with cache fallback
-  evt.respondWith(
-    fetch(req)
-      .then((res) => res)
-      .catch(() => caches.match(req))
-  );
+  if (request.mode === "navigate") {
+    event.respondWith(fetch(request).catch(() => caches.match(APP_HOME)));
+    return;
+  }
+
+  if (ASSETS.includes(request.url)) {
+    event.respondWith(caches.match(request).then((cached) => {
+      if (cached) return cached;
+      return fetch(request).then((response) => {
+        if (response && response.ok) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+        }
+        return response;
+      }).catch(() => caches.match(APP_HOME));
+    }));
+    return;
+  }
+
+  // Runtime cache for same-origin static resources that are added later.
+  if (url.origin === self.location.origin && request.destination !== "document") {
+    event.respondWith(fetch(request).then((response) => {
+      if (response && response.ok) {
+        const clone = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+      }
+      return response;
+    }).catch(() => caches.match(request)));
+  }
 });

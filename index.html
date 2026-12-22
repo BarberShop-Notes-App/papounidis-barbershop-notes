@@ -8,18 +8,56 @@
     />
     <title>Papounidis--Appointments</title>
 
-    <link rel="icon" type="image/png" href="/favicon.png" sizes="32x32" />
-    <link rel="apple-touch-icon" sizes="192x192" href="/apple-touch-icon.png" />
-    <link rel="apple-touch-icon" sizes="512x512" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="./favicon.png" sizes="32x32" />
+    <link rel="apple-touch-icon" sizes="192x192" href="./apple-touch-icon.png" />
+    <link rel="apple-touch-icon" sizes="512x512" href="./apple-touch-icon.png" />
 
-    <link rel="manifest" href="/manifest.json" />
+    <link rel="manifest" href="./manifest.json" />
     <meta name="theme-color" content="#0f1112" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
 
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <div id="app" class="app-shell">
+    <!-- Account gate: owner uses password; employee uses one-time device activation. -->
+    <section id="authGate" class="auth-gate" aria-live="polite">
+      <div class="auth-card">
+        <div class="auth-mark">P</div>
+        <h1 id="authHeading">Papounidis-Barbershop</h1>
+        <p id="authSubheading" class="auth-muted">Choose your account</p>
+
+        <div id="authChoiceSection" class="auth-section">
+          <button id="ownerChoiceBtn" class="auth-choice" type="button">
+            <span class="auth-choice-title" id="ownerChoiceLabel">Owner</span>
+            <span class="auth-choice-sub">Papounidis</span>
+          </button>
+          <button id="employeeChoiceBtn" class="auth-choice" type="button">
+            <span class="auth-choice-title" id="employeeChoiceLabel">Employee</span>
+            <span class="auth-choice-sub">New Barber</span>
+          </button>
+        </div>
+
+        <div id="ownerLoginSection" class="auth-section" hidden>
+          <h2 id="ownerLoginHeading">Owner login</h2>
+          <input id="ownerPasswordInput" type="password" autocomplete="current-password" placeholder="Password" />
+          <button id="ownerLoginSubmit" class="auth-primary" type="button">Continue</button>
+          <button id="ownerBackBtn" class="auth-back" type="button">Back</button>
+        </div>
+
+        <div id="employeeActivationSection" class="auth-section" hidden>
+          <h2 id="employeeActivationHeading">Employee activation</h2>
+          <p class="auth-muted">Use the one-time code supplied by the developer on this device only.</p>
+          <input id="activationCodeInput" type="text" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" maxlength="16" placeholder="One-time activation code" />
+          <button id="employeeActivateSubmit" class="auth-primary" type="button">Activate device</button>
+          <button id="employeeBackBtn" class="auth-back" type="button">Back</button>
+        </div>
+
+        <p id="authStatus" class="auth-status" role="status"></p>
+        <button id="authLanguageBtn" class="auth-language" type="button">Ελληνικά</button>
+      </div>
+    </section>
+
+    <div id="app" class="app-shell" style="display: none">
       <header class="top">
         <div class="brand">
           <div>
@@ -47,6 +85,11 @@
           <strong id="monthlyCount">0</strong>
           <span>This month</span>
         </div>
+      </div>
+
+      <div id="barberToolbar" class="barber-toolbar" hidden>
+        <label for="barberSelect">Schedule</label>
+        <select id="barberSelect" aria-label="Choose barber schedule"></select>
       </div>
 
       <main class="content">
@@ -86,7 +129,9 @@
         </section>
       </main>
 
-      <footer class="bottom"></footer>
+      <footer class="bottom">
+        <span id="syncStatus" data-state="">Offline-ready</span>
+      </footer>
     </div>
 
     <!-- Side Drawer -->
@@ -130,7 +175,17 @@
           <span class="drawer-icon">✕</span>
           <div>
             <div class="drawer-item-label">Clear all bookings</div>
-            <div class="drawer-item-sub">This cannot be undone</div>
+            <div class="drawer-item-sub">Remove all bookings for this barber</div>
+          </div>
+        </button>
+
+        <div class="drawer-divider"></div>
+
+        <button id="signOutBtn" class="drawer-item" hidden>
+          <span class="drawer-icon">↪</span>
+          <div>
+            <div class="drawer-item-label">Sign out</div>
+            <div class="drawer-item-sub">Leave the owner account on this device</div>
           </div>
         </button>
       </div>
@@ -170,6 +225,7 @@
       </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
     <script src="app.js" defer></script>
   </body>
 </html>
