@@ -663,3 +663,246 @@ body {
   background: rgba(255, 255, 255, 0.05);
   margin: 8px 4px;
 }
+
+/* ─────────────────────────────────────────
+   AUTHENTICATION GATE — added for shared barber accounts
+   Existing calendar and time-slot styles above are unchanged.
+   ───────────────────────────────────────── */
+[hidden] {
+  display: none !important;
+}
+
+.auth-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  background:
+    linear-gradient(rgba(6, 8, 10, 0.86), rgba(6, 8, 10, 0.92)),
+    var(--bg-image) center / cover no-repeat,
+    #0b0f11;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 390px;
+  padding: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  background: rgba(15, 17, 18, 0.88);
+  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  text-align: center;
+}
+
+.auth-mark {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 15px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #191d20, #0b0d0f);
+  color: var(--text);
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.auth-card h1 {
+  margin: 0;
+  color: var(--text);
+  font-size: 20px;
+  letter-spacing: 0.04em;
+}
+
+.auth-card h2 {
+  margin: 10px 0 8px;
+  color: var(--text);
+  font-size: 16px;
+}
+
+.auth-muted {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.auth-section {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.auth-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+
+.auth-choice:hover,
+.auth-choice:focus-visible {
+  border-color: rgba(178, 34, 34, 0.45);
+  background: rgba(178, 34, 34, 0.10);
+}
+
+.auth-choice:active {
+  transform: translateY(1px);
+}
+
+.auth-choice-title {
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.auth-choice-sub {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.auth-card input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 10px;
+  outline: none;
+  background: rgba(0, 0, 0, 0.28);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+
+.auth-card input:focus {
+  border-color: rgba(178, 34, 34, 0.65);
+}
+
+.auth-primary,
+.auth-back,
+.auth-language {
+  min-height: 43px;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-primary {
+  border: 0;
+  background: linear-gradient(180deg, var(--accent), #7f1212);
+  color: #fff;
+}
+
+.auth-primary:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.auth-back,
+.auth-language {
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: transparent;
+  color: var(--muted);
+}
+
+.auth-status {
+  min-height: 18px;
+  margin: 15px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.auth-status.error {
+  color: #ff8585;
+}
+
+.auth-language {
+  min-height: 34px;
+  margin-top: 12px;
+  padding: 5px 12px;
+  font-size: 12px;
+}
+
+/* Owner-only barber schedule selector */
+.barber-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 15px 4px;
+  padding: 9px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.045);
+  border-radius: 12px;
+  background: rgba(15, 17, 18, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.barber-toolbar label {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.barber-toolbar select {
+  min-width: 150px;
+  max-width: 65%;
+  padding: 8px 30px 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 9px;
+  outline: none;
+  background: #15191b;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.bottom #syncStatus {
+  display: inline-block;
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  text-align: center;
+}
+
+#syncStatus[data-state="synced"] {
+  color: #8edbc9;
+}
+
+#syncStatus[data-state="offline"],
+#syncStatus[data-state="pending"] {
+  color: #e6c58d;
+}
+
+#syncStatus[data-state="conflict"] {
+  color: #ff9292;
+}
+
+@media (max-width: 430px) {
+  .auth-card {
+    padding: 23px 20px;
+  }
+
+  .barber-toolbar {
+    margin-right: 12px;
+    margin-left: 12px;
+  }
+}
